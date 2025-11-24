@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vision Cursor - AI Screen Navigation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 20px;
+            color: white;
+        }
+
+        h1 {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .tagline {
+            font-size: 1.5em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.8;
+        }
+
+        .hero-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin: 30px 0;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .demo-screen {
+            background: #000;
+            border-radius: 12px;
+            padding: 0;
+            margin: 30px 0;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            border: 1px solid #333;
+        }
+
+        .demo-screen img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .ai-cursor {
+            position: absolute;
+            width: 32px;
+            height: 32px;
+            background: radial-gradient(circle, #00ff88 0%, #00cc6a 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 25px #00ff88, 0 0 50px rgba(0,255,136,0.5);
+            animation: pulse 2s infinite;
+            top: 280px;
+            left: 420px;
+            z-index: 100;
+        }
+
+        .ai-cursor::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .ai-cursor::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50px;
+            height: 50px;
+            border: 2px solid #00ff88;
+            border-radius: 50%;
+            opacity: 0.3;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.15);
+                opacity: 0.8;
+            }
+        }
+
+        .popup-instruction {
+            position: absolute;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 18px 28px;
+            border-radius: 12px;
+            top: 240px;
+            left: 460px;
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.5);
+            animation: slideIn 0.5s ease-out;
+            font-weight: 600;
+            font-size: 15px;
+            z-index: 101;
+            max-width: 280px;
+        }
+
+        .popup-instruction::before {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 30px;
+            width: 0;
+            height: 0;
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-top: 12px solid #764ba2;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            margin: 30px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            color: #667eea;
+            font-size: 2.2em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #764ba2;
+            font-size: 1.6em;
+            margin: 25px 0 15px 0;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .feature-icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+
+        .example-flow {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .step {
+            margin: 15px 0;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        .step::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.3em;
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .tech-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .cta-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 60px 40px;
+            border-radius: 20px;
+            margin: 40px 0;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: white;
+            color: #667eea;
+            padding: 18px 40px;
+            border-radius: 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-top: 20px;
+            text-decoration: none;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .cta-button:hover {
+            transform: scale(1.05);
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: bold;
+        }
+
+        ul {
+            margin: 20px 0;
+            padding-left: 25px;
+        }
+
+        li {
+            margin: 10px 0;
+            line-height: 1.8;
+        }
+
+        strong {
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Vision Cursor</h1>
+            <div class="tagline">AI Screen Navigation That Sees, Points & Teaches</div>
+            <div class="subtitle">The world's first interactive AI guide that moves a cursor on YOUR screen</div>
+        </header>
+
+        <div class="hero-section">
+            <h2>See It In Action</h2>
+            <div class="demo-screen">
+                <!-- Replace 'screenshot.png' with your actual screenshot file path -->
+                <img src="screenshot.png" alt="Windows Environment Variables Screenshot" style="width: 100%; height: auto; display: block;">
+                <div class="ai-cursor" style="top: 58%; left: 72%;"></div>
+                <div class="popup-instruction" style="top: 52%; left: 60%; max-width: 320px;">👆 Click "Edit..." to add VS Code to your PATH variable</div>
+            </div>
+            <p style="text-align: center; color: #666; margin-top: 20px; font-style: italic;">
+                The AI cursor (glowing green dot) points exactly where you need to click with real-time instructions overlaid on your actual screen
+            </p>
+        </div>
+
+        <div class="section">
+            <h2>What Is Vision Cursor?</h2>
+            <p style="font-size: 1.2em; margin: 20px 0;">
+                Imagine having a <span class="highlight">personal coding teacher</span> who doesn't just tell you what to do—they actually <strong>show you where to click</strong> on your screen. Vision Cursor is an AI agent that:
+            </p>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">👁️</div>
+                    <h3>Sees Your Screen</h3>
+                    <p>Uses computer vision to understand your entire desktop, windows, and applications in real-time</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🖱️</div>
+                    <h3>Moves AI Cursor</h3>
+                    <p>A second cursor appears and points exactly where you need to click or interact</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💬</div>
+                    <h3>Shows Instructions</h3>
+                    <p>Popup bubbles appear with step-by-step guidance at the perfect moment</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3>Guides You Live</h3>
+                    <p>Watches what you do and adapts instructions based on your progress</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Why This Changes Everything</h2>
+            <p style="font-size: 1.15em; margin: 20px 0;">
+                Current AI tools like ChatGPT, Copilot, and coding assistants only give you <strong>text answers</strong>. 
+                You still have to figure out WHERE things are on your computer.
+            </p>
+            <p style="font-size: 1.15em; margin: 20px 0; color: #764ba2; font-weight: 600;">
+                Vision Cursor is different—it's like having someone control a second mouse to teach you.
+            </p>
+            <ul style="font-size: 1.1em;">
+                <li>❌ <strong>Old way:</strong> "Go to Settings, find Environment Variables, edit PATH..."</li>
+                <li>✅ <strong>Vision Cursor:</strong> AI cursor moves → points at Settings → "Click here" → points at Environment Variables → "Now click this" → shows exactly where to paste</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>Real Example: Setting VS Code PATH</h2>
+            <div class="example-flow">
+                <h3>You ask: "How do I add VS Code to my PATH?"</h3>
+                <div class="step">AI sees your Windows desktop and searches for the Start menu</div>
+                <div class="step">AI cursor moves to the search bar with popup: "Type 'Environment Variables' here"</div>
+                <div class="step">When you type it, AI detects the search results appearing</div>
+                <div class="step">AI cursor points to "Edit system environment variables" with popup: "Click this option"</div>
+                <div class="step">System Properties window opens, AI cursor moves to "Environment Variables" button</div>
+                <div class="step">AI highlights the PATH variable and shows: "Select PATH and click Edit"</div>
+                <div class="step">AI cursor points to "Add" button with popup: "Click here, then paste: C:\Users\YourName\AppData\Local\Programs\Microsoft VS Code\bin"</div>
+                <div class="step">Done! AI confirms: "PATH updated successfully. Restart your terminal."</div>
+            </div>
+            <p style="margin-top: 20px; font-size: 1.1em; color: #667eea; font-weight: 600;">
+                This is 10x more helpful than reading tutorial text. You SEE where everything is.
+            </p>
+        </div>
+
+        <div class="section">
+            <h2>How It Works (Technical Overview)</h2>
+            <h3>🎯 Core Components</h3>
+            <div class="tech-stack">
+                <span class="tech-badge">Screen Capture API</span>
+                <span class="tech-badge">OpenAI Vision</span>
+                <span class="tech-badge">Cursor Overlay</span>
+                <span class="tech-badge">UI Element Detection</span>
+                <span class="tech-badge">Popup System</span>
+                <span class="tech-badge">Agent Brain</span>
+            </div>
+
+            <h3 style="margin-top: 40px;">🛠️ Technology Stack</h3>
+            <ul style="font-size: 1.05em;">
+                <li><strong>Desktop App:</strong> Electron (JavaScript) or Python with Tkinter/PyQt</li>
+                <li><strong>Screen Capture:</strong> OpenCV or Electron's desktopCapturer API</li>
+                <li><strong>AI Vision:</strong> OpenAI GPT-4 Vision or Claude with image understanding</li>
+                <li><strong>Object Detection:</strong> YOLO model for UI elements (buttons, icons, windows)</li>
+                <li><strong>Cursor Rendering:</strong> Transparent overlay window with animated cursor</li>
+                <li><strong>Instruction Popups:</strong> HTML/CSS tooltips positioned dynamically</li>
+            </ul>
+
+            <h3 style="margin-top: 40px;">⚙️ Simple Architecture</h3>
+            <ol style="font-size: 1.05em;">
+                <li>App captures your screen every 1-2 seconds</li>
+                <li>Screenshot + your question sent to AI</li>
+                <li>AI analyzes image and returns coordinates + instructions</li>
+                <li>App draws AI cursor at specified location</li>
+                <li>Popup appears with guidance text</li>
+                <li>Process repeats as you progress through steps</li>
+            </ol>
+        </div>
+
+        <div class="section">
+            <h2>Development Roadmap</h2>
+            
+            <h3>Phase 1: Basic Prototype (2-4 weeks)</h3>
+            <ul>
+                <li>Build desktop app with screen capture</li>
+                <li>Integrate OpenAI Vision API</li>
+                <li>Render basic AI cursor overlay</li>
+                <li>Show simple popup instructions</li>
+                <li>Test with one scenario (e.g., VS Code PATH setup)</li>
+            </ul>
+
+            <h3>Phase 2: Smart Detection (4-6 weeks)</h3>
+            <ul>
+                <li>Train AI to recognize common UI elements</li>
+                <li>Detect buttons, icons, menus automatically</li>
+                <li>Build library of common software interfaces (VS Code, Terminal, Settings)</li>
+                <li>Smooth cursor animations and transitions</li>
+                <li>Add multiple instruction scenarios</li>
+            </ul>
+
+            <h3>Phase 3: Interactive Features (6-8 weeks)</h3>
+            <ul>
+                <li>AI responds to what you actually click</li>
+                <li>Error detection and correction</li>
+                <li>Voice instructions alongside visual guidance</li>
+                <li>Recording mode to create tutorials</li>
+                <li>Multi-step workflow support</li>
+            </ul>
+
+            <h3>Phase 4: Intelligence Layer (8-12 weeks)</h3>
+            <ul>
+                <li>Agent remembers your OS and setup</li>
+                <li>Learns your installed software</li>
+                <li>Personalized guidance based on your skill level</li>
+                <li>Community-shared tutorials</li>
+                <li>Integration with coding platforms</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>Why This Will Dominate</h2>
+            <p style="font-size: 1.15em; margin: 20px 0;">
+                <span class="highlight">Nobody has built this yet.</span> Here's why Vision Cursor will be revolutionary:
+            </p>
+            <ul style="font-size: 1.05em;">
+                <li><strong>Coding students struggle with setup</strong> (PATH, dependencies, configurations)—this solves it</li>
+                <li><strong>Visual learning is 10x more effective</strong> than reading text instructions</li>
+                <li><strong>Eliminates "where is that button?"</strong> frustration completely</li>
+                <li><strong>Works for any software</strong>—not just coding (Photoshop, Excel, game modding, etc.)</li>
+                <li><strong>Creates a new category</strong>: Interactive Visual AI Guidance</li>
+                <li><strong>Massive market:</strong> 30M+ coding students, 100M+ tech learners globally</li>
+            </ul>
+            <p style="font-size: 1.2em; margin: 30px 0; color: #764ba2; font-weight: 600; text-align: center;">
+                You're not competing with ChatGPT—you're creating the NEXT evolution of AI assistance.
+            </p>
+        </div>
+
+        <div class="cta-section">
+            <h2 style="color: white; border: none; font-size: 2.5em;">Ready to Build the Future?</h2>
+            <p style="font-size: 1.3em; margin: 20px 0; opacity: 0.95;">
+                Vision Cursor will change how millions of people learn technology. <br>
+                You're early. You can be first.
+            </p>
+            <p style="margin-top: 30px; font-size: 1.1em; opacity: 0.9;">
+                This is the perfect time—AI vision is ready, screen APIs exist, and nobody else has done it yet.
+            </p>
+        </div>
+    </div>
+</body>
+</html>
